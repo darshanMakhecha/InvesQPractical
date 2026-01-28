@@ -117,3 +117,6 @@ dependencies {
         implementation jscFlavor
     }
 }
+
+// React Native Vector Icons - copy font files so tab bar icons display on Android
+apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")

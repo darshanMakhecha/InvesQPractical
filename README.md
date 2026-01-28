@@ -1,97 +1,325 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# LeadTracker - React Native Mobile Application
 
-# Getting Started
+A production-ready React Native mobile application for lead management and expense tracking with OCR capabilities.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 📱 Features
 
-## Step 1: Start Metro
+- **Authentication**: Secure login with token-based authentication
+- **Profile Management**: View user profile and logout functionality
+- **Lead Listing**: Browse leads with search and pagination
+- **OCR Expense Tracking**: Capture receipts and auto-extract expense data using OCR
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## 🏗️ Architecture
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+### Clean, Modular Structure
 
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+```
+LeadTracker/
+├── src/
+│   ├── api/              # API services and axios configuration
+│   │   ├── apiClient.js  # Axios instance with interceptors
+│   │   ├── authService.js
+│   │   └── leadsService.js
+│   ├── components/       # Reusable UI components
+│   │   ├── Button.js
+│   │   ├── Input.js
+│   │   ├── LoadingSpinner.js
+│   │   └── LeadItem.js
+│   ├── navigation/       # Navigation configuration
+│   │   ├── AppNavigator.js
+│   │   ├── AuthNavigator.js
+│   │   └── MainNavigator.js
+│   ├── screens/          # Screen components
+│   │   ├── Auth/
+│   │   │   └── LoginScreen.js
+│   │   ├── Profile/
+│   │   │   └── ProfileScreen.js
+│   │   ├── Leads/
+│   │   │   └── LeadsScreen.js
+│   │   └── Expense/
+│   │       └── ExpenseScreen.js
+│   ├── store/            # Redux store and slices
+│   │   ├── store.js
+│   │   └── slices/
+│   │       ├── authSlice.js
+│   │       └── leadsSlice.js
+│   ├── services/         # Business logic services
+│   │   └── ocrService.js
+│   ├── utils/            # Utility functions
+│   │   ├── storage.js
+│   │   ├── validation.js
+│   │   └── dateUtils.js
+│   └── constants/        # App constants
+│       ├── api.js
+│       └── theme.js
+└── App.js               # Root component
 ```
 
-## Step 2: Build and run your app
+### Key Architectural Decisions
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+1. **Feature-Based Organization**: Code is organized by feature (Auth, Profile, Leads, Expense) for better maintainability
+2. **Centralized API Layer**: All API calls go through a single axios instance with interceptors
+3. **Redux State Management**: Global state managed with Redux Toolkit
+4. **Secure Storage**: Tokens stored using react-native-encrypted-storage
+5. **Reusable Components**: Common UI components for consistency
 
-### Android
+## 🚀 Setup Instructions
 
-```sh
-# Using npm
+### Prerequisites
+
+- Node.js >= 18
+- React Native development environment set up
+- For iOS: Xcode and CocoaPods
+- For Android: Android Studio and SDK
+
+### Step 1: Install Dependencies
+
+```bash
+cd LeadTracker
+npm install
+```
+
+### Step 2: Install iOS Pods (iOS only)
+
+```bash
+cd ios
+pod install
+cd ..
+```
+
+### Step 3: Run the Application
+
+**For Android:**
+```bash
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+**For iOS:**
+```bash
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+**Start Metro Bundler (if not started automatically):**
+```bash
+npm start
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## 🔐 API Integration
 
-## Step 3: Modify your app
+### Base Configuration
 
-Now that you have successfully run the app, let's make changes!
+The app is configured to use the InvesqCRM API:
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+- **Base URL**: `https://api-invesqcrm.rundfunkbeitragservice.com`
+- **Authentication**: Bearer token (stored securely)
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### Endpoints
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+1. **Login** - `POST /api/login`
+   ```json
+   {
+     "email": "invesqtest@email.com",
+     "password": "12345678"
+   }
+   ```
 
-## Congratulations! :tada:
+2. **Profile** - `GET /api/profile`
+   - Requires: Bearer token in Authorization header
 
-You've successfully run and modified your React Native App. :partying_face:
+3. **Leads** - `GET /api/leads`
+   - Query params: `page`, `per_page`, `search`, `sortBy`, `sortDirection`
+   - Requires: Bearer token
 
-### Now what?
+### API Client Features
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+- **Automatic Token Injection**: Auth token automatically added to requests
+- **Error Handling**: Centralized error handling with user-friendly messages
+- **Request/Response Interceptors**: Logging and transformation
+- **401 Handling**: Automatic logout on unauthorized requests
 
-# Troubleshooting
+## 📸 OCR Implementation
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+### OCR Service
 
-# Learn More
+The app uses **Google ML Kit** (native) for receipt text extraction:
 
-To learn more about React Native, take a look at the following resources:
+- **Provider**: react-native-mlkit-ocr
+- **Type**: Native on-device OCR
+- **Supported**: Both iOS and Android
+- **Offline**: Works completely offline
+- **Features**:
+  - Native ML Kit text recognition
+  - High accuracy text extraction
+  - Auto-detection of amount, date, merchant, tax, and time
+  - Multiple currency and date format support
+  - Graceful fallback on failure
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+### OCR Flow
+
+1. User captures/selects receipt image
+2. Image processed by ML Kit (on-device)
+3. Text extracted and parsed with advanced patterns
+4. Form fields auto-filled with extracted data
+5. User can review and edit before submission
+
+### Extracted Fields
+
+- **Amount**: Detected using multiple currency patterns (total, subtotal)
+- **Date**: Multiple date format support (DD/MM/YYYY, YYYY-MM-DD, Month DD YYYY, etc.)
+- **Merchant**: Usually first line or largest text block
+- **Tax/GST**: Automatically detected if present
+- **Time**: Transaction time if available
+- **Phone**: Merchant phone number if present
+
+### Advanced Pattern Matching
+
+The OCR service uses sophisticated regex patterns to extract:
+- Currency amounts with various formats ($, ₹, €, £)
+- Decimal and comma-separated numbers
+- Total, subtotal, tax amounts
+- Multiple date formats
+- Merchant names with special character handling
+
+### Error Handling
+
+- Network failures → Not applicable (works offline)
+- Partial extraction → Warnings shown, manual completion required
+- Complete failure → User notified, can proceed manually
+- Permission denied → Graceful error message
+
+## 🎨 UI/UX Features
+
+- **Clean Design**: Modern, professional interface
+- **Loading States**: Spinners and progress indicators
+- **Error Messages**: User-friendly error displays with retry options
+- **Empty States**: Helpful messages when no data available
+- **Pull-to-Refresh**: Refresh leads list
+- **Infinite Scroll**: Automatic pagination on scroll
+
+## 🔒 Security
+
+- **Encrypted Storage**: Tokens stored using react-native-encrypted-storage
+- **Secure API Calls**: HTTPS only
+- **Token Expiry Handling**: Automatic logout on 401
+- **Input Validation**: Client-side validation for all forms
+
+## 📱 Platform-Specific Configurations
+
+### Android Permissions (AndroidManifest.xml)
+
+- `INTERNET` - API calls
+- `CAMERA` - Receipt capture
+- `READ_EXTERNAL_STORAGE` - Image selection
+- `WRITE_EXTERNAL_STORAGE` - Image saving
+
+### iOS Permissions (Info.plist)
+
+- `NSCameraUsageDescription` - Camera access for receipts
+- `NSPhotoLibraryUsageDescription` - Photo library access
+- `NSPhotoLibraryAddUsageDescription` - Save to photo library
+
+## 🧪 Testing Credentials
+
+```
+Email: invesqtest@email.com
+Password: 12345678
+```
+
+## 📝 Assumptions & Limitations
+
+### Assumptions
+
+1. **API Response Format**: Assumed standard REST API responses with `data`, `user`, `token` fields
+2. **Lead Data Structure**: Assumed leads have `id`, `name`, `email`, `phone`, `status`, `source`, `created_at`
+3. **Pagination**: Assumed Laravel-style pagination with `meta` object
+4. **Token Format**: Assumed Bearer token authentication
+
+### Limitations
+
+1. **Expense API**: No expense submission endpoint provided - form validates but doesn't submit
+2. **OCR Accuracy**: Depends on receipt quality and OCR.space API limits
+3. **Offline Support**: No offline mode implemented
+4. **Image Optimization**: Basic image compression, could be enhanced
+5. **Profile Editing**: Read-only profile, no edit functionality
+
+### Known Issues
+
+1. **TypeScript Files**: Project was created with TypeScript but converted to JavaScript - some TS config files remain
+2. **Tab Icons**: Tab bar icons not implemented (can add react-native-vector-icons)
+3. **ML Kit**: First-time OCR may be slower as ML Kit downloads models
+
+## 🔧 Troubleshooting
+
+### Common Issues
+
+**1. Metro Bundler Issues**
+```bash
+npm start -- --reset-cache
+```
+
+**2. iOS Build Errors**
+```bash
+cd ios
+pod deintegrate
+pod install
+cd ..
+```
+
+**3. Android Build Errors**
+```bash
+cd android
+./gradlew clean
+cd ..
+```
+
+**4. Permission Errors**
+- Make sure permissions are added to AndroidManifest.xml and Info.plist
+- Rebuild the app after adding permissions
+
+## 🚀 Future Enhancements
+
+1. **Profile Editing**: Allow users to update profile information
+2. **Lead Details**: Detailed view for individual leads
+3. **Expense History**: View submitted expenses
+4. **Offline Mode**: Cache data for offline access
+5. **Push Notifications**: Real-time updates
+6. **Dark Mode**: Theme switching
+7. **Biometric Auth**: Fingerprint/Face ID login
+8. **Export Data**: Export leads/expenses to CSV
+
+## 📚 Tech Stack
+
+- **Framework**: React Native 0.77.0
+- **Language**: JavaScript (ES6+)
+- **State Management**: Redux Toolkit
+- **Navigation**: React Navigation v6
+- **API Client**: Axios
+- **Storage**: React Native Encrypted Storage
+- **Image Picker**: react-native-image-picker
+- **OCR**: react-native-mlkit-ocr (Google ML Kit)
+- **Utilities**: Lodash
+
+## 👨‍💻 Development
+
+### Code Style
+
+- ES6+ JavaScript
+- Functional components with hooks
+- Redux Toolkit for state management
+- Async/await for asynchronous operations
+
+### Best Practices
+
+- Component reusability
+- Separation of concerns
+- Error boundary implementation
+- Performance optimizations (FlatList, debounce)
+- Secure credential handling
+
+## 📄 License
+
+This project is for demonstration purposes.
+
+---
+
+**Built with ❤️ using React Native**
